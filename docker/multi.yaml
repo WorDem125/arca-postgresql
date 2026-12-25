@@ -1,0 +1,52 @@
+# Дополнительные учебные базы и два независимых S3. У каждой базы своя сеть.
+x-db: &db
+  image: postgres:16-alpine
+  environment:
+    POSTGRES_HOST_AUTH_METHOD: trust
+  healthcheck:
+    test: ["CMD", "pg_isready", "-U", "postgres", "-d", "orders"]
+    interval: 2s
+    retries: 25
+x-s3: &s3
+  image: rustfs/rustfs@sha256:2b7ab5b97481d4670de29826b09999ec809ad94e1825cec39642023477742620
+  networks: [objects]
+  security_opt: [no-new-privileges:true]
+  environment:
+    RUSTFS_ACCESS_KEY_FILE: /run/access
+    RUSTFS_SECRET_KEY_FILE: /run/secret
+    RUSTFS_CONSOLE_ENABLE: "false"
+services:
+  crm:
+    <<: *db
+    networks: [crm]
+    volumes: [crm:/var/lib/postgresql/data, "./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro", "./guard.sh:/docker-entrypoint-initdb.d/zz-guard.sh:ro"]
+  shop:
+    <<: *db
+    networks: [shop]
+    volumes: [shop:/var/lib/postgresql/data, "./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro", "./guard.sh:/docker-entrypoint-initdb.d/zz-guard.sh:ro"]
+  s3a:
+    <<: *s3
+    volumes: [s3a:/data, "${KEYS}/s3a-id:/run/access:ro", "${KEYS}/s3a-secret:/run/secret:ro"]
+  s3b:
+    <<: *s3
+    volumes: [s3b:/data, "${KEYS}/s3b-id:/run/access:ro", "${KEYS}/s3b-secret:/run/secret:ro"]
+  agent:
+    networks: [crm,shop,objects]
+    environment:
+      ARCA_LAB: "1"
+    volumes: ["./nodes.json:/run/arca/nodes.json:ro"]
+    depends_on:
+      crm: {condition: service_healthy}
+      shop: {condition: service_healthy}
+  ssh:
+    networks: [default,objects]
+    volumes: ["./nodes.json:/run/arca/nodes.json:ro", "./multi.conf:/etc/arca.conf:ro"]
+volumes:
+  crm:
+  shop:
+  s3a:
+  s3b:
+networks:
+  crm: {internal: true}
+  shop: {internal: true}
+  objects: {internal: true}

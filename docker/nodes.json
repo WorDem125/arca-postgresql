@@ -1,0 +1,4 @@
+[
+  {"name":"crm","host":"crm","user":"keeper","databases":["orders","notes"]},
+  {"name":"shop","host":"shop","user":"keeper","databases":["orders","notes"]}
+]

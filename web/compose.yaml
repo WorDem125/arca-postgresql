@@ -1,0 +1,31 @@
+name: arca-web
+services:
+  web:
+    build: .
+    user: "${ARCA_UID:-1000}:${ARCA_GID:-1000}"
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    pids_limit: 144
+    mem_limit: 768m
+    ports: ["127.0.0.1:18774:8080"]
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - type: bind
+        source: ${ARCA_KEY:-../../.work/keys/client}
+        target: /key
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${ARCA_STATE:-../../.work/web/state}
+        target: /state
+        bind:
+          create_host_path: false
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/')"]
+      interval: 20s
+      timeout: 4s
+      retries: 3
+      start_period: 5s

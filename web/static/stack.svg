@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 190" fill="none">
+<defs>
+<linearGradient id="top" x1="0" y1="1" x2="1" y2="0">
+<stop stop-color="#20a897"/><stop offset=".53" stop-color="#79f9cf"/><stop offset="1" stop-color="#cefff0"/></linearGradient>
+<linearGradient id="face"><stop stop-color="#173f50"/><stop offset=".3" stop-color="#1d6270"/><stop offset=".49" stop-color="#35868b"/><stop offset=".55" stop-color="#153e50"/><stop offset="1" stop-color="#0d3543"/></linearGradient>
+<linearGradient id="light"><stop stop-color="#4afbd1"/><stop offset=".5" stop-color="#c4fffb"/><stop offset="1" stop-color="#0aab96"/></linearGradient>
+<pattern id="grid" width="64" height="32" patternUnits="userSpaceOnUse"><path d="M0 0L64 32M64 0L0 32" stroke="#69e9d7" opacity=".22" stroke-width=".7"/></pattern>
+<path id="plate" d="M-78-6L-12-39Q0-45 12-39L78-6Q90 0 78 6L12 39Q0 45-12 39L-78 6Q-90 0-78-6Z"/>
+<g id="layer"><path d="M-84 0V15Q-84 19-78 22L-12 55Q0 61 12 55L78 22Q84 19 84 15V0" fill="url(#face)" stroke="url(#light)"/>
+<use href="#plate" fill="#146165" stroke="url(#light)" stroke-width="1.5"/>
+<path d="M-68 15v5m5-2.5v5m5-2.5v5m5-2.5v5m5-2.5v5m5-2.5v5" stroke="#8cfbd8" stroke-linecap="round" opacity=".7"/>
+<path d="M61 21l9-4.5" stroke="#67fee1" stroke-width="3" stroke-linecap="round"/></g>
+</defs>
+<path fill="url(#grid)" d="M0 0h320v190H0z"/>
+<g transform="translate(160 71)">
+<use href="#plate" transform="translate(0 58) scale(1.4)" stroke="#70eecc" stroke-dasharray="4 5" opacity=".52"/>
+<use href="#layer" y="46"/><use href="#layer" y="23"/><use href="#layer"/>
+<use href="#plate" fill="url(#top)"/>
+<g transform="scale(1 .5) rotate(-45)" stroke="#0c5354" stroke-width="4" stroke-linecap="round">
+<circle r="31"/><path d="M-13 1l10 10 18-22" stroke-width="6"/></g>
+</g></svg>

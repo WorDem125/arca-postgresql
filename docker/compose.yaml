@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - pg:/var/lib/postgresql/data
+      - ./seed.sql:/docker-entrypoint-initdb.d/seed.sql:ro
+      - ./guard.sh:/docker-entrypoint-initdb.d/zz-guard.sh:ro
+    networks: [private]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "postgres", "-d", "orders"]
+      interval: 2s
+      retries: 25
+  agent:
+    image: arca-agent:dev
+    build: ../agent
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      ARCA_VAULT: /vault
+      PGHOST: db
+      PGUSER: keeper
+      ARCA_DATABASES: orders,notes
+    networks: [private]
+    volumes: [archives:/data, vault:/vault]
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+  ssh:
+    image: arca-ssh:dev
+    build: .
+    depends_on: [agent]
+    ports: ["127.0.0.1:2243${NODE:?}:22"]
+    volumes:
+      - archives:/data
+      - vault:/vault
+      - ./sshd_config:/etc/arca.conf:ro
+      - ${KEYS:?}/host${NODE}:/etc/host:ro
+      - ${KEYS}/client.pub:/etc/client.pub:ro
+volumes:
+  pg:
+  archives:
+  vault:
+networks:
+  private:
+    internal: true
